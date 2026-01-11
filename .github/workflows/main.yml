@@ -1,0 +1,61 @@
+name: Wifi Moldova IP Address
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  wifi-ip-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Job status running
+        run: |
+          echo "================================="
+          echo "Job status: RUNNING"
+          echo "================================="
+          echo "Public WiFi IP address checker"
+          echo "Description:"
+          echo "1. Get public WiFi IP address and country (Moldova check)"
+          echo "Enter your choice: 1"
+          echo "================================="
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Post checkout repository complete
+        run: |
+          echo "Checkout repository complete"
+
+      - name: Install system packages
+        run: |
+          sudo apt update
+          sudo apt install -y curl jq
+
+      - name: Get public WiFi IP address
+        run: |
+          echo "Fetching public WiFi IP address..."
+          IP=$(curl -q -s https://api.ipify.org)
+          echo "Public WiFi IP address: $IP"
+
+      - name: Get IP country details (Moldova check)
+        run: |
+          INFO=$(curl -q -s https://ipinfo.io/json)
+          echo "$INFO" | jq
+          COUNTRY=$(echo "$INFO" | jq -r '.country')
+
+          echo "Detected country code: $COUNTRY"
+
+          if [ "$COUNTRY" = "MD" ]; then
+            echo "WiFi IP address appears to be from Moldova (MD)"
+          else
+            echo "WiFi IP address is NOT from Moldova"
+          fi
+
+      - name: Job finished
+        run: |
+          echo "================================="
+          echo "Job status: COMPLETED"
+          echo "================================="
+          
